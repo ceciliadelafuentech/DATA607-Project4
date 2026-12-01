@@ -1,0 +1,53 @@
+---
+title: "Project 4 Codebase"
+author: "Cecilia De La Fuente & Shanice Smith"
+date: "December 4, 2026"
+editor: visual
+format:
+  html:
+    toc: true
+    code-overflow: wrap
+execute:
+  warning: false
+  message: false
+---
+
+## Introduction
+
+## Setup
+
+```{r setup}
+install.packages(c("tidyverse", "tidytext", "SnowballC", "tm", "e1071", "caret"))
+library(tidyverse)
+library(tidytext)
+library(SnowballC)
+library(e1071)
+library(caret)
+
+set.seed(1201)  # makes the random split reproducible
+```
+
+## Unpacking the Data
+
+```{r load}
+base_url <- "https://raw.githubusercontent.com/ceciliadelafuentech/DATA607-Project4/main/"
+archives <- c("20030228_easy_ham_2.tar.bz2", "20030228_spam_2.tar.bz2")
+
+dir.create("data", showWarnings = FALSE)
+
+for (f in archives) {
+  destination <- file.path("data", f)
+  if (!file.exists(dest)) {
+    download.file(paste0(base_url, f), destination, mode = "wb")
+  }
+  untar(dest, exdir = "data")
+}
+
+list.files("data")
+```
+
+## Reading the Data
+
+## Cleaning the Data
+
+## Splitting the Data
