@@ -1,0 +1,41 @@
+---
+title: "Project4 Approach"
+author: "Cecilia D., Shanice S."
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    toc-location: left
+    toc-depth: 3
+editor: visual
+---
+
+## Approach
+
+**Group Members:** Cecilia De La Fuente Chavez, Shanice Smith
+
+**Tools for collaboration:** Slack, Github
+
+**Data:**
+
+- <https://github.com/ceciliadelafuentech/DATA607-Project4/blob/main/20030228_spam_2.tar.bz2>
+
+- <https://github.com/ceciliadelafuentech/DATA607-Project4/blob/main/20030228_easy_ham_2.tar.bz2>
+
+### **Overview**
+
+For project 4, we plan to develop a supervised machine learning model in R that can classify email messages as either spam or ham. The model will learn from a collection of labeled emails, predict the classifications of emails it has not encountered before, and evaluate how well those predictions perform. We will use two datasets from the [SpamAssassin Public Corpus](https://spamassassin.apache.org/old/publiccorpus/):
+
+1.  Spam: 20030228_spam_2.tar.bz2,
+
+2.  Ham: 20030228_easy_ham_2.tar.bz2
+
+We will divide the tasks into two parts for each member to work on.
+
+**Part 1:** Once we add the compressed datasets into our GitHub repo, we plan to extract these files within our script, import their contents into R, clean the data if needed to keep only the useful words, convert the text to lowercase, and assign each email a corresponding label (spam or ham). Then, we’ll divide each labeled dataset into two sections using a stratified split: 50% of spam and ham emails for training and 50% of spam and ham emails for testing. Combine the respective portions into training and testing datasets. 
+
+**Part 2:** We'll convert the training messages into a document-term matrix using word frequencies or TF-IDF before training a classification model; logistic regression is one option for this task, with Naive Bayes being another. Using the remaining test dataset, we'll run the trained model of our choice and create a confusion matrix to evaluate accuracy, precision, recall, and F1 score.
+
+Anticipated data challenges include importing the data, handling email content, and training the model. The files themselves will need to be downloaded, unpacked, and loaded into the correct format for our R script. Second, the emails contain information we might not need for training, such as headers with dates, senders, and special characters, so we can strip some of that noise when reading each email file. Lastly, we have many more ham files than spam files, so we will have fewer spam emails to learn from; relying on accuracy alone in the confusion matrix wouldn’t be enough, so we’ll also look at precision and recall scoring.
