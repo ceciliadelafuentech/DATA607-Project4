@@ -155,7 +155,7 @@ read_messages <- function(
     message_files,
     \(file) {
 
-      message_text <- read_lines(
+      message_text <- read_file(
         file,
         locale = locale(encoding = "latin1")
       )
@@ -175,7 +175,7 @@ read_messages <- function(
 
 ```
 
-## Clean
+## Clean the Email Text
 Headers (everything before the first blank line), HTML tags, links and email
 addresses are removed, along with empty and duplicate emails. Spam is set as the
 first factor level so it is treated as the positive class during evaluation.
@@ -199,6 +199,7 @@ email_data <- bind_rows(
       str_squish()
   ) |>
   filter(text != "") |>
+  filter(!str_detect(text, "^(From |Return-Path:|Received:)")) |>
   distinct(text, .keep_all = TRUE)
 ```
 
@@ -242,7 +243,7 @@ testing_data |>
 
 ## Tokenize the Email Text
 
-The email text is divided into individual words. Common stop words are removed.
+The email text is divided into individual words. Only 3–20 letter words are kept, common stop words are removed, and words are stemmed (e.g. "winning" becomes "win").
 
 ```{r tokenize}
 tokenize_emails <- function(df) {
