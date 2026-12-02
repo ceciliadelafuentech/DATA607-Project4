@@ -13,11 +13,14 @@ execute:
 ---
 
 ## Introduction
+This project trains a Naive Bayes model to tell spam from ham (regular email) using
+the SpamAssassin public corpus, then predicts labels for emails it hasn't seen.
+The emails are split 50/50 into training and test sets.
 
 ## Setup
 
 ```{r setup}
-install.packages(c("tidyverse", "tidytext", "SnowballC", "tm", "e1071", "caret"))
+# install.packages(c("tidyverse", "tidytext", "SnowballC", "tm", "e1071", "caret"))
 library(tidyverse)
 library(tidytext)
 library(SnowballC)
@@ -27,27 +30,245 @@ library(caret)
 set.seed(1201)  # makes the random split reproducible
 ```
 
-## Unpacking the Data
+## Defining File Paths
 
-```{r load}
-base_url <- "https://raw.githubusercontent.com/ceciliadelafuentech/DATA607-Project4/main/"
-archives <- c("20030228_easy_ham_2.tar.bz2", "20030228_spam_2.tar.bz2")
+```{r define}
+raw_github_url <- "https://raw.githubusercontent.com/ceciliadelafuentech/DATA607-Project4/main/"
 
-dir.create("data", showWarnings = FALSE)
+ham_url <- str_c(
+  raw_github_url,
+  "20030228_easy_ham_2.tar.bz2"
+)
 
-for (f in archives) {
-  destination <- file.path("data", f)
-  if (!file.exists(dest)) {
-    download.file(paste0(base_url, f), destination, mode = "wb")
-  }
-  untar(dest, exdir = "data")
-}
+spam_url <- str_c(
+  raw_github_url,
+  "20030228_spam_2.tar.bz2"
+)
 
-list.files("data")
+# Local paths for downloaded and extracted files
+ham_file <- "data/downloaded/20030228_easy_ham_2.tar.bz2"
+spam_file <- "data/downloaded/20030228_spam_2.tar.bz2"
+
+ham_folder <- "data/extracted/ham"
+spam_folder <- "data/extracted/spam"
+
+# Create the local folders
+dir.create(
+  "data/downloaded",
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+dir.create(
+  ham_folder,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+dir.create(
+  spam_folder,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
 ```
 
-## Reading the Data
+## Download the Files
 
-## Cleaning the Data
+The compressed files are downloaded from the root of the GitHub repository.
 
-## Splitting the Data
+```{r download}
+if (!file.exists(ham_file)) {
+  download.file(
+    url = ham_url,
+    destfile = ham_file,
+    mode = "wb"
+  )
+}
+
+if (!file.exists(spam_file)) {
+  download.file(
+    url = spam_url,
+    destfile = spam_file,
+    mode = "wb"
+  )
+}
+```
+
+## Unpacking the Compressed Files
+
+The `untar()` function extracts the `.tar.bz2` files into their corresponding folders.
+
+```{r unpack}
+if (
+  length(
+    list.files(
+      ham_folder,
+      recursive = TRUE
+    )
+  ) == 0
+) {
+  untar(
+    tarfile = ham_file,
+    exdir = ham_folder,
+    compressed = "bzip2"
+  )
+}
+
+if (
+  length(
+    list.files(
+      spam_folder,
+      recursive = TRUE
+    )
+  ) == 0
+) {
+  untar(
+    tarfile = spam_file,
+    exdir = spam_folder,
+    compressed = "bzip2"
+  )
+}
+```
+
+## Read the Email Messages
+
+Each file inside the ham or spam folder is treated as one document.
+
+```{r}
+read_messages <- function(
+  folder,
+  class_label
+) {
+
+  message_files <- list.files(
+    folder,
+    recursive = TRUE,
+    full.names = TRUE
+  )
+
+  message_files <- message_files[
+    !dir.exists(message_files)
+  ]
+
+  # Remove the archive command file if it exists
+  message_files <- message_files[
+    basename(message_files) != "cmds"
+  ]
+
+  map_dfr(
+    message_files,
+    \(file) {
+
+      message_text <- read_lines(
+        file,
+        locale = locale(encoding = "UTF-8")
+      ) |>
+        str_c(collapse = " ") |>
+        str_squish()
+
+      tibble(
+        message_id = str_c(
+          class_label,
+          "_",
+          basename(file)
+        ),
+        class = class_label,
+        text = message_text
+      )
+    }
+  )
+}
+
+```
+
+## Add Labels to Data
+
+```{r}
+email_data <- bind_rows(
+  read_messages(
+    folder = ham_folder,
+    class_label = "ham"
+  ),
+  read_messages(
+    folder = spam_folder,
+    class_label = "spam"
+  )
+) |>
+  mutate(
+    class = factor(
+      class,
+      levels = c("ham", "spam")
+    )
+  ) |>
+  filter(text != "") |>
+  distinct(text, .keep_all = TRUE)
+```
+
+## Inspect the Data
+
+```{r inspect}
+glimpse(email_data)
+```
+
+```{r count}
+email_data |>
+  count(class)
+```
+
+## Split the Data 50/50
+
+The messages are divided evenly into training and testing sets. `createDataPartition()` keeps the ham and spam proportions similar in both sets.
+
+```{r split}
+training_rows <- createDataPartition(
+  y = email_data$class,
+  p = 0.50,
+  list = FALSE
+)
+
+training_data <- email_data[training_rows, ]
+
+testing_data <- email_data[-training_rows, ]
+```
+
+```{r verify}
+training_data |>
+  count(class)
+
+testing_data |>
+  count(class)
+```
+
+## Tokenize the Email Text
+
+The email text is divided into individual words. Common stop words are removed.
+
+```{r tokenize}
+training_tokens <- training_data |>
+  select(message_id, text) |>
+  unnest_tokens(
+    word,
+    text
+  ) |>
+  anti_join(
+    stop_words,
+    by = "word"
+  ) |>
+  filter(
+    str_detect(word, "[a-z]")
+  )
+
+testing_tokens <- testing_data |>
+  select(message_id, text) |>
+  unnest_tokens(
+    word,
+    text
+  ) |>
+  anti_join(
+    stop_words,
+    by = "word"
+  ) |>
+  filter(
+    str_detect(word, "[a-z]")
+  )
+```
