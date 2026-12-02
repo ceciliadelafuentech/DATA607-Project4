@@ -13,14 +13,14 @@ execute:
 ---
 
 ## Introduction
-This project trains a Naive Bayes model to tell spam from ham (regular email) using
+This project trains a model to tell spam from ham (regular email) using
 the SpamAssassin public corpus, then predicts labels for emails it hasn't seen.
 The emails are split 50/50 into training and test sets.
 
 ## Setup
 
 ```{r setup}
-# install.packages(c("tidyverse", "tidytext", "SnowballC", "tm", "e1071", "caret"))
+# install.packages(c("tidyverse", "tidytext", "SnowballC", "e1071", "caret"))
 library(tidyverse)
 library(tidytext)
 library(SnowballC)
@@ -132,24 +132,20 @@ if (
 
 ## Read the Email Messages
 
-Each file inside the ham or spam folder is treated as one document.
+Each file inside the ham or spam folder is treated as one document. Each email is
+read as a single string with its line breaks kept, so the header can be found and
+removed in the next step.
 
-```{r}
+```{r read}
 read_messages <- function(
   folder,
   class_label
 ) {
-
   message_files <- list.files(
     folder,
     recursive = TRUE,
     full.names = TRUE
   )
-
-  message_files <- message_files[
-    !dir.exists(message_files)
-  ]
-
   # Remove the archive command file if it exists
   message_files <- message_files[
     basename(message_files) != "cmds"
@@ -161,10 +157,8 @@ read_messages <- function(
 
       message_text <- read_lines(
         file,
-        locale = locale(encoding = "UTF-8")
-      ) |>
-        str_c(collapse = " ") |>
-        str_squish()
+        locale = locale(encoding = "latin1")
+      )
 
       tibble(
         message_id = str_c(
@@ -181,9 +175,12 @@ read_messages <- function(
 
 ```
 
-## Add Labels to Data
+## Clean
+Headers (everything before the first blank line), HTML tags, links and email
+addresses are removed, along with empty and duplicate emails. Spam is set as the
+first factor level so it is treated as the positive class during evaluation.
 
-```{r}
+```{r clean}
 email_data <- bind_rows(
   read_messages(
     folder = ham_folder,
@@ -195,10 +192,11 @@ email_data <- bind_rows(
   )
 ) |>
   mutate(
-    class = factor(
-      class,
-      levels = c("ham", "spam")
-    )
+    class = factor(class, levels = c("spam", "ham")),
+    text  = text |>
+      str_remove(regex("^.*?\\n\\s*\\n", dotall = TRUE)) |>         # headers
+      str_replace_all("<[^>]+>|http\\S+|www\\.\\S+|\\S+@\\S+", " ") |>  # HTML, links, emails
+      str_squish()
   ) |>
   filter(text != "") |>
   distinct(text, .keep_all = TRUE)
@@ -208,6 +206,9 @@ email_data <- bind_rows(
 
 ```{r inspect}
 glimpse(email_data)
+
+# Check that headers were removed (should be 0)
+sum(str_detect(email_data$text, "^(From |Return-Path:|Received:)"))
 ```
 
 ```{r count}
@@ -244,31 +245,16 @@ testing_data |>
 The email text is divided into individual words. Common stop words are removed.
 
 ```{r tokenize}
-training_tokens <- training_data |>
-  select(message_id, text) |>
-  unnest_tokens(
-    word,
-    text
-  ) |>
-  anti_join(
-    stop_words,
-    by = "word"
-  ) |>
-  filter(
-    str_detect(word, "[a-z]")
-  )
+tokenize_emails <- function(df) {
+  df |>
+    select(message_id, text) |>
+    unnest_tokens(word, text) |>
+    filter(str_detect(word, "^[a-z]{3,20}$")) |>
+    anti_join(stop_words, by = "word") |>
+    mutate(word = wordStem(word))
+}
 
-testing_tokens <- testing_data |>
-  select(message_id, text) |>
-  unnest_tokens(
-    word,
-    text
-  ) |>
-  anti_join(
-    stop_words,
-    by = "word"
-  ) |>
-  filter(
-    str_detect(word, "[a-z]")
-  )
+training_tokens <- tokenize_emails(training_data)
+
+testing_tokens <- tokenize_emails(testing_data)
 ```
