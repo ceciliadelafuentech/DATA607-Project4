@@ -13,9 +13,16 @@ execute:
 ---
 
 ## Introduction
-This project trains a model to tell spam from ham (regular email) using
-the SpamAssassin public corpus, then predicts labels for emails it hasn't seen.
-The emails are split 50/50 into training and test sets.
+
+For Project 4, we develop a supervised machine learning model in R that classifies email messages as either spam or ham (regular email). The model learns from a collection of labeled emails, predicts the classifications of emails it has not encountered before, and we evaluate how well those predictions perform. We use two datasets from the [SpamAssassin Public Corpus](https://spamassassin.apache.org/old/publiccorpus/):
+
+1.  **Spam:** `20030228_spam_2.tar.bz2`
+2.  **Ham:** `20030228_easy_ham_2.tar.bz2`
+
+The work is divided into two parts:
+
+- **Part 1 (Data Preparation):** Extract the compressed files from our GitHub repo, import the emails into R, clean the text so only useful words remain, convert it to lowercase, label each email as spam or ham, and split each labeled dataset 50/50 into training and testing sets.
+- **Part 2 (Modeling and Evaluation):** Convert the training messages into a document-term matrix of word frequencies, train a classification model, run it on the test set, and evaluate accuracy, precision, recall and F1 score with a confusion matrix.
 
 ## Setup
 
@@ -29,6 +36,8 @@ library(caret)
 
 set.seed(1201)  # makes the random split reproducible
 ```
+
+# Part 1: Data Preparation
 
 ## Defining File Paths
 
@@ -132,9 +141,7 @@ if (
 
 ## Read the Email Messages
 
-Each file inside the ham or spam folder is treated as one document. Each email is
-read as a single string with its line breaks kept, so the header can be found and
-removed in the next step.
+Each file inside the ham or spam folder is treated as one document. Each email is read as a single string with its line breaks kept, so the header can be found and removed during cleaning. Every email is labeled with the folder it came from.
 
 ```{r read}
 read_messages <- function(
@@ -176,9 +183,16 @@ read_messages <- function(
 ```
 
 ## Clean the Email Text
-Headers (everything before the first blank line), HTML tags, links and email
-addresses are removed, along with empty and duplicate emails. Spam is set as the
-first factor level so it is treated as the positive class during evaluation.
+
+To keep only the useful words, we:
+
+1.  Remove the header (everything before the first blank line)
+2.  Remove HTML tags, links and email addresses
+3.  Convert the text to lowercase
+4.  Remove numbers and punctuation
+5.  Remove empty and duplicate emails
+
+Spam is set as the first factor level so it is treated as the positive class during evaluation.
 
 ```{r clean}
 email_data <- bind_rows(
@@ -194,12 +208,14 @@ email_data <- bind_rows(
   mutate(
     class = factor(class, levels = c("spam", "ham")),
     text  = text |>
-      str_remove(regex("^.*?\\n\\s*\\n", dotall = TRUE)) |>         # headers
+      str_remove(regex("^.*?\\n\\s*\\n", dotall = TRUE)) |>             # headers
       str_replace_all("<[^>]+>|http\\S+|www\\.\\S+|\\S+@\\S+", " ") |>  # HTML, links, emails
+      str_to_lower() |>                                                  # lowercase
+      str_remove_all("'") |>
+      str_replace_all("[^a-z\\s]", " ") |>                               # numbers, punctuation
       str_squish()
   ) |>
   filter(text != "") |>
-  filter(!str_detect(text, "^(From |Return-Path:|Received:)")) |>
   distinct(text, .keep_all = TRUE)
 ```
 
@@ -208,8 +224,11 @@ email_data <- bind_rows(
 ```{r inspect}
 glimpse(email_data)
 
+# One row per email (should be TRUE)
+n_distinct(email_data$message_id) == nrow(email_data)
+
 # Check that headers were removed (should be 0)
-sum(str_detect(email_data$text, "^(From |Return-Path:|Received:)"))
+sum(str_detect(email_data$text, "^(return path|received|delivered to|message id)"))
 ```
 
 ```{r count}
@@ -241,21 +260,4 @@ testing_data |>
   count(class)
 ```
 
-## Tokenize the Email Text
-
-The email text is divided into individual words. Only 3–20 letter words are kept, common stop words are removed, and words are stemmed (e.g. "winning" becomes "win").
-
-```{r tokenize}
-tokenize_emails <- function(df) {
-  df |>
-    select(message_id, text) |>
-    unnest_tokens(word, text) |>
-    filter(str_detect(word, "^[a-z]{3,20}$")) |>
-    anti_join(stop_words, by = "word") |>
-    mutate(word = wordStem(word))
-}
-
-training_tokens <- tokenize_emails(training_data)
-
-testing_tokens <- tokenize_emails(testing_data)
-```
+# Part 2: Modeling and Evaluation
