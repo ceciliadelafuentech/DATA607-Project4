@@ -21,7 +21,7 @@ For Project 4, we develop a supervised machine learning model in R that classifi
 
 The work is divided into two parts:
 
-- **Part 1 (Data Preparation):** Extract the compressed files from our GitHub repo, import the emails into R, clean the text so only useful words remain, convert it to lowercase, label each email as spam or ham, and split each labeled dataset 50/50 into training and testing sets.
+- **Part 1 (Data Preparation):** Extract the compressed files from our GitHub repo, import the emails into R, clean the text so only useful words remain, label each email as spam or ham, and split each labeled dataset 50/50 into training and testing sets.
 - **Part 2 (Modeling and Evaluation):** Convert the training messages into a document-term matrix of word frequencies, train a classification model, run it on the test set, and evaluate accuracy, precision, recall and F1 score with a confusion matrix.
 
 ## Setup
@@ -188,11 +188,12 @@ To keep only the useful words, we:
 
 1.  Remove the header (everything before the first blank line)
 2.  Remove HTML tags, links and email addresses
-3.  Convert the text to lowercase
-4.  Remove numbers and punctuation
-5.  Remove empty and duplicate emails
+3.  Standardize curly apostrophes to straight ones
+4.  Keep only letters, apostrophes, `!` and `$`, and remove numbers and other punctuation. Apostrophes are kept only inside words (e.g. "don't")
+5.  Put spaces around `!` and `$` so they become their own tokens
+6.  Remove empty and duplicate emails
 
-Spam is set as the first factor level so it is treated as the positive class during evaluation.
+We'll keep the original capitalization as all caps could be a spam signal. Spam is set as the first factor level so it is treated as the positive class during evaluation.
 
 ```{r clean}
 email_data <- bind_rows(
@@ -210,9 +211,10 @@ email_data <- bind_rows(
     text  = text |>
       str_remove(regex("^.*?\\n\\s*\\n", dotall = TRUE)) |>             # headers
       str_replace_all("<[^>]+>|http\\S+|www\\.\\S+|\\S+@\\S+", " ") |>  # HTML, links, emails
-      str_to_lower() |>                                                  # lowercase
-      str_remove_all("'") |>
-      str_replace_all("[^a-z\\s]", " ") |>                               # numbers, punctuation
+      str_replace_all("[\u2018\u2019\u0092]", "'") |>                    # standardize apostrophes
+      str_replace_all("[^A-Za-z'!$\\s]", " ") |>                         # keep letters, ', !, $
+      str_replace_all("(?<![A-Za-z])'|'(?![A-Za-z])", " ") |>            # apostrophes inside words only
+      str_replace_all("([!$])", " \\1 ") |>                              # split off ! and $
       str_squish()
   ) |>
   filter(text != "") |>
@@ -238,18 +240,18 @@ email_data |>
 
 ## Split the Data 50/50
 
-The messages are divided evenly into training and testing sets. `createDataPartition()` keeps the ham and spam proportions similar in both sets.
+Spam and ham are each split separately: 50% of the spam emails and 50% of the ham
+emails go to training, and the remaining halves go to testing. The respective
+portions are then combined, so both sets keep the same spam/ham proportions
+(a stratified split).
 
 ```{r split}
-training_rows <- createDataPartition(
-  y = email_data$class,
-  p = 0.50,
-  list = FALSE
-)
+training_data <- email_data |>
+  slice_sample(prop = 0.50, by = class)
 
-training_data <- email_data[training_rows, ]
-
-testing_data <- email_data[-training_rows, ]
+# The remaining emails from each class form the testing set
+testing_data <- email_data |>
+  anti_join(training_data, by = "message_id")
 ```
 
 ```{r verify}
