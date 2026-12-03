@@ -55,16 +55,26 @@ spam_url <- str_c(
   "20030228_spam_2.tar.bz2"
 )
 
+# Store downloaded and extracted email data in a temporary directory rather than the project folder to avoid adding large data files to GitHub. The data is recreated whenever the analysis is run.
+
+# Create a temporary directory for the downloaded and extracted data
+data_dir <- file.path(tempdir(), "spamassassin_data")
+
 # Local paths for downloaded and extracted files
-ham_file <- "data/downloaded/20030228_easy_ham_2.tar.bz2"
-spam_file <- "data/downloaded/20030228_spam_2.tar.bz2"
+ham_file <- file.path(
+  data_dir, "downloaded", "20030228_easy_ham_2.tar.bz2"
+)
 
-ham_folder <- "data/extracted/ham"
-spam_folder <- "data/extracted/spam"
+spam_file <- file.path(
+  data_dir, "downloaded", "20030228_spam_2.tar.bz2"
+)
 
-# Create the local folders
+ham_folder <- file.path(data_dir, "extracted", "ham")
+spam_folder <- file.path(data_dir, "extracted", "spam")
+
+# Create the temporary folders
 dir.create(
-  "data/downloaded",
+  dirname(ham_file),
   recursive = TRUE,
   showWarnings = FALSE
 )
