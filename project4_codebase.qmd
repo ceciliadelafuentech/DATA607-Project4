@@ -12,7 +12,7 @@ execute:
   message: false
 ---
 
-## Introduction
+# Introduction
 
 For Project 4, we develop a supervised machine learning model in R that classifies email messages as either spam or ham (regular email). The model learns from a collection of labeled emails, predicts the classifications of emails it has not encountered before, and we evaluate how well those predictions perform. We use two datasets from the [SpamAssassin Public Corpus](https://spamassassin.apache.org/old/publiccorpus/):
 
@@ -404,7 +404,7 @@ f1_score <- 2 * (precision * recall) / (precision + recall)
 f1_score
 ```
 
-## Conclusion
+# Conclusion
 
 In this project, we developed a supervised machine learning model to classify emails as spam or ham using the SpamAssassin Public Corpus. First, we cleaned and prepared the email data, removed common stop words, and converted the messages into document-term matrices to represent word frequencies. We then used a Multinomial Naive Bayes approach to calculate word probabilities and generate predictions based on the words appearing in each email.
 
