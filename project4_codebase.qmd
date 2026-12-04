@@ -1,6 +1,6 @@
 ---
 title: "Project 4 Codebase"
-author: "Cecilia De La Fuente & Shanice Smith"
+author: "Cecilia De La Fuente Chavez & Shanice Smith"
 date: "December 4, 2026"
 editor: visual
 format:
@@ -402,6 +402,14 @@ recall <- results$byClass["Sensitivity"]
 f1_score <- 2 * (precision * recall) / (precision + recall)
 
 f1_score
-
-
 ```
+
+## Conclusion
+
+In this project, we developed a supervised machine learning model to classify emails as spam or ham using the SpamAssassin Public Corpus. First, we cleaned and prepared the email data, removed common stop words, and converted the messages into document-term matrices to represent word frequencies. We then used a Multinomial Naive Bayes approach to calculate word probabilities and generate predictions based on the words appearing in each email.
+
+To evaluate the model, we compared its predictions against the actual classifications in the testing dataset using a confusion matrix. The model achieved approximately 98% accuracy, indicating that it correctly classified the vast majority of testing emails. Overall, this project demonstrated how text preprocessing and probabilistic machine learning can be combined to build an effective email spam classifier.
+
+## AI Assistance
+
+Generative AI (ChatGPT) was used as a supplementary learning and development tool throughout this project. It assisted with understanding R code, troubleshooting errors, explaining machine learning concepts, and improving code organization. All code was reviewed, tested, and adapted by us, and we made the final decisions regarding the analysis, implementation, and interpretation of results.
