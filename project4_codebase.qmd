@@ -275,8 +275,10 @@ testing_data |>
 
 # Part 2: Modeling and Evaluation
 
+## Prepare the training emails
+
 ```{r}
-# Part 2: Build and Evaluate the Spam Classifier
+# Build the Spam Classifier
 
 # 1. Prepare the training emails
 training_words <- training_data |>
@@ -292,7 +294,11 @@ training_dtm <- training_words |>
     term = word,
     value = n
   )
+```
 
+## Prepare the testing emails
+
+```{r}
 # 2. Prepare the testing emails
 testing_words <- testing_data |>
   unnest_tokens(word, text) |>
@@ -308,7 +314,11 @@ testing_dtm <- testing_words |>
     term = word,
     value = n
   )
+```
 
+## Convert both matrices to sparse matrices
+
+```{r}
 # 3. Convert both matrices to sparse matrices
 training_matrix <- Matrix::sparseMatrix(
   i = training_dtm$i,
@@ -329,7 +339,11 @@ testing_matrix <- Matrix::sparseMatrix(
   dimnames = list(testing_data$message_id,
                   colnames(training_dtm))
 )
+```
 
+## Align training labels with the training matrix
+
+```{r}
 # 4. Align training labels with the training matrix
 training_labels <- training_data$class[
   match(rownames(training_matrix), training_data$message_id)
@@ -346,7 +360,11 @@ spam_words <- Matrix::colSums(
 ham_words <- Matrix::colSums(
   training_matrix[ham_rows, , drop = FALSE]
 )
+```
 
+## Calculate word probabilities using Laplace smoothing
+
+```{r}
 # 5. Calculate word probabilities using Laplace smoothing
 alpha <- 1
 
@@ -358,7 +376,11 @@ ham_prob <- (ham_words + alpha) /
 
 # Calculate prior probabilities for spam and ham
 class_prob <- prop.table(table(training_labels))
+```
 
+## Calculate log probabilities for testing emails
+
+```{r}
 # 6. Calculate log probabilities for testing emails
 spam_score <- as.vector(
   testing_matrix %*% log(spam_prob)
@@ -376,6 +398,13 @@ predictions <- factor(
   levels = c("spam", "ham")
 )
 
+# Count predicted spam and ham emails
+table(predictions)
+```
+
+## Align actual testing labels with predictions
+
+```{r}
 # 7. Align actual testing labels with predictions
 testing_labels <- testing_data$class[
   match(rownames(testing_matrix), testing_data$message_id)
@@ -385,7 +414,11 @@ testing_labels <- factor(
   testing_labels,
   levels = c("spam", "ham")
 )
+```
 
+## Evaluate model performance
+
+```{r}
 # 8. Evaluate model performance
 results <- caret::confusionMatrix(
   data = predictions,
