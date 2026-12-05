@@ -1,7 +1,7 @@
 ---
 title: "Project 4 Codebase"
 author: "Cecilia De La Fuente Chavez & Shanice Smith"
-date: "December 4, 2026"
+date: today
 editor: visual
 format:
   html:
@@ -27,13 +27,11 @@ The work is divided into two parts:
 ## Setup
 
 ```{r setup}
-# install.packages(c("tidyverse", "tidytext", "SnowballC", "e1071", "caret"))
+# install.packages(c("tidyverse", "tidytext", "SnowballC", "caret", "tm"))
 library(tidyverse)
 library(tidytext)
 library(SnowballC)
-library(e1071)
 library(caret)
-library(tm)
 
 set.seed(1201)  # makes the random split reproducible
 ```
@@ -198,13 +196,12 @@ read_messages <- function(
 To keep only the useful words, we:
 
 1.  Remove the header (everything before the first blank line)
-2.  Remove HTML tags, links and email addresses
+2.  Remove HTML tags, HTML entities (such as `&nbsp;`), links and email addresses
 3.  Standardize curly apostrophes to straight ones
-4.  Keep only letters, apostrophes, `!` and `$`, and remove numbers and other punctuation. Apostrophes are kept only inside words (e.g. "don't")
-5.  Put spaces around `!` and `$` so they become their own tokens
-6.  Remove empty and duplicate emails
+4.  Keep only letters and apostrophes, removing numbers and punctuation. Apostrophes are kept only inside words (e.g. "don't")
+5.  Remove empty and duplicate emails
 
-We'll keep the original capitalization as all caps could be a spam signal. Spam is set as the first factor level so it is treated as the positive class during evaluation.
+Spam is set as the first factor level so it is treated as the positive class during evaluation.
 
 ```{r clean}
 email_data <- bind_rows(
@@ -222,17 +219,15 @@ email_data <- bind_rows(
     text  = text |>
       str_remove(regex("^.*?\\n\\s*\\n", dotall = TRUE)) |>             # headers
       str_replace_all(
-        "<[^>]+>|http\\S+|www\\.\\S+|\\S+@\\S+|&[a-z]+;|nbsp",
+        regex("<[^>]+>|&[a-z]+;|nbsp|http\\S+|www\\.\\S+|\\S+@\\S+", ignore_case = TRUE),
         " "
-      ) |>  # HTML, links, emails
+      ) |>                                                               # HTML, entities, links, emails
       str_replace_all("[\u2018\u2019\u0092]", "'") |>                    # standardize apostrophes
-      str_replace_all("[^A-Za-z'!$\\s]", " ") |>                         # keep letters, ', !, $
-      str_replace_all("(?<![A-Za-z])'|'(?![A-Za-z])", " ") |>            # apostrophes inside words only
-      str_replace_all("([!$])", " \\1 ") |>                              # split off ! and $
+      str_replace_all("(?<![A-Za-z])'|'(?![A-Za-z])", " ") |>                              # letters and apostrophes only
       str_squish()
   ) |>
-  filter(text != "") |>
-  distinct(text, .keep_all = TRUE)
+  filter(text != "") |>                                                  # empty emails
+  distinct(text, .keep_all = TRUE)                                       # duplicates
 ```
 
 ## Inspect the Data
@@ -244,7 +239,9 @@ glimpse(email_data)
 n_distinct(email_data$message_id) == nrow(email_data)
 
 # Check that headers were removed (should be 0)
-sum(str_detect(email_data$text, "^(return path|received|delivered to|message id)"))
+sum(str_detect(email_data$text,
+               regex("^(return path|received|delivered to|message id)", ignore_case = TRUE)))
+
 ```
 
 ```{r count}
@@ -277,7 +274,7 @@ testing_data |>
 
 ## Prepare the training emails
 
-```{r}
+```{r prep-training}
 # Build the Spam Classifier
 
 # 1. Prepare the training emails
@@ -298,7 +295,7 @@ training_dtm <- training_words |>
 
 ## Prepare the testing emails
 
-```{r}
+```{r prep-testing}
 # 2. Prepare the testing emails
 testing_words <- testing_data |>
   unnest_tokens(word, text) |>
@@ -318,7 +315,7 @@ testing_dtm <- testing_words |>
 
 ## Convert both matrices to sparse matrices
 
-```{r}
+```{r convert}
 # 3. Convert both matrices to sparse matrices
 training_matrix <- Matrix::sparseMatrix(
   i = training_dtm$i,
@@ -343,7 +340,7 @@ testing_matrix <- Matrix::sparseMatrix(
 
 ## Align training labels with the training matrix
 
-```{r}
+```{r align-labels}
 # 4. Align training labels with the training matrix
 training_labels <- training_data$class[
   match(rownames(training_matrix), training_data$message_id)
@@ -364,7 +361,7 @@ ham_words <- Matrix::colSums(
 
 ## Calculate word probabilities using Laplace smoothing
 
-```{r}
+```{r calculate-word}
 # 5. Calculate word probabilities using Laplace smoothing
 alpha <- 1
 
@@ -380,7 +377,7 @@ class_prob <- prop.table(table(training_labels))
 
 ## Calculate log probabilities for testing emails
 
-```{r}
+```{r calculate-log}
 # 6. Calculate log probabilities for testing emails
 spam_score <- as.vector(
   testing_matrix %*% log(spam_prob)
@@ -404,7 +401,7 @@ table(predictions)
 
 ## Align actual testing labels with predictions
 
-```{r}
+```{r align-predictions}
 # 7. Align actual testing labels with predictions
 testing_labels <- testing_data$class[
   match(rownames(testing_matrix), testing_data$message_id)
@@ -418,7 +415,7 @@ testing_labels <- factor(
 
 ## Evaluate model performance
 
-```{r}
+```{r evaluate}
 # 8. Evaluate model performance
 results <- caret::confusionMatrix(
   data = predictions,
@@ -435,14 +432,30 @@ recall <- results$byClass["Sensitivity"]
 f1_score <- 2 * (precision * recall) / (precision + recall)
 
 f1_score
+
+# Summary of the main metrics
+tibble(
+  metric = c("Accuracy", "Precision", "Recall", "F1 Score"),
+  value  = c(
+    results$overall["Accuracy"],
+    results$byClass[c("Precision", "Recall", "F1")]
+  )
+) |>
+  mutate(value = round(value, 3))
 ```
 
 # Conclusion
 
 In this project, we developed a supervised machine learning model to classify emails as spam or ham using the SpamAssassin Public Corpus. First, we cleaned and prepared the email data, removed common stop words, and converted the messages into document-term matrices to represent word frequencies. We then used a Multinomial Naive Bayes approach to calculate word probabilities and generate predictions based on the words appearing in each email.
 
-To evaluate the model, we compared its predictions against the actual classifications in the testing dataset using a confusion matrix. The model achieved approximately 98% accuracy, indicating that it correctly classified the vast majority of testing emails. Overall, this project demonstrated how text preprocessing and probabilistic machine learning can be combined to build an effective email spam classifier.
+To evaluate the model, we compared its predictions against the actual classifications in the testing dataset using a confusion matrix. On the test set, the model achieved an accuracy of `r round(results$overall[["Accuracy"]] * 100, 1)`%, indicating that it correctly classified the vast majority of testing emails. Because accuracy alone can hide which kinds of mistakes a model makes, we also looked at precision, recall and F1 score, with spam as the positive class:
+
+- **Precision (`r round(results$byClass[["Precision"]] * 100, 1)`%):** Of the emails the model flagged as spam, this share really were spam. `r results$table["spam", "ham"]` ham emails were wrongly flagged as spam (false positives).
+- **Recall (`r round(results$byClass[["Recall"]] * 100, 1)`%):** Of the actual spam emails, this share were caught by the model. `r results$table["ham", "spam"]` spam emails were missed (false negatives).
+- **F1 score (`r round(results$byClass[["F1"]], 3)`):** A single score that balances precision and recall, which is useful when both kinds of mistakes matter.
+
+Overall, this project demonstrated how text preprocessing and probabilistic machine learning can be combined to build an effective email spam classifier.
 
 ## AI Assistance
 
-Generative AI (ChatGPT) was used as a supplementary learning and development tool throughout this project. It assisted with understanding R code, troubleshooting errors, explaining machine learning concepts, and improving code organization. All code was reviewed, tested, and adapted by us, and we made the final decisions regarding the analysis, implementation, and interpretation of results.
+Generative AI (ChatGPT and Claude Opus 5.5) was used as a supplementary learning and development tool throughout this project. It assisted with understanding R code, troubleshooting errors, explaining machine learning concepts, and improving code organization. All code was reviewed, tested, and adapted by us, and we made the final decisions regarding the analysis, implementation, and interpretation of results.

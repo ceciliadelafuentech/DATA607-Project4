@@ -2,22 +2,25 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Cecilia De La Fuente Chavez &amp; Shanice Smith">
-<meta name="dcterms.date" content="2026-12-04">
+<meta name="dcterms.date" content="2026-12-05">
 
 <title>Project 4 Codebase</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -70,10 +73,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="project4_codebase_files/libs/quarto-html/tippy.umd.min.js"></script>
 <script src="project4_codebase_files/libs/quarto-html/anchor.min.js"></script>
 <link href="project4_codebase_files/libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="project4_codebase_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="project4_codebase_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="project4_codebase_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="project4_codebase_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="project4_codebase_files/libs/bootstrap/bootstrap-98fa28be62b8f7881547832ee57e92b3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="project4_codebase_files/libs/bootstrap/bootstrap-2c317c4a195c657ca93870d0b805367a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
 
 </head>
@@ -139,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 4, 2026</p>
+      <p class="date">December 5, 2026</p>
     </div>
   </div>
   
@@ -166,15 +169,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages(c("tidyverse", "tidytext", "SnowballC", "e1071", "caret"))</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages(c("tidyverse", "tidytext", "SnowballC", "caret", "tm"))</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidytext)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(SnowballC)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(e1071)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(caret)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tm)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1201</span>)  <span class="co"># makes the random split reproducible</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(caret)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1201</span>)  <span class="co"># makes the random split reproducible</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 </section>
@@ -334,13 +335,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>To keep only the useful words, we:</p>
 <ol type="1">
 <li>Remove the header (everything before the first blank line)</li>
-<li>Remove HTML tags, links and email addresses</li>
+<li>Remove HTML tags, HTML entities (such as <code>&amp;nbsp;</code>), links and email addresses</li>
 <li>Standardize curly apostrophes to straight ones</li>
-<li>Keep only letters, apostrophes, <code>!</code> and <code>$</code>, and remove numbers and other punctuation. Apostrophes are kept only inside words (e.g.&nbsp;“don’t”)</li>
-<li>Put spaces around <code>!</code> and <code>$</code> so they become their own tokens</li>
+<li>Keep only letters and apostrophes, removing numbers and punctuation. Apostrophes are kept only inside words (e.g.&nbsp;“don’t”)</li>
 <li>Remove empty and duplicate emails</li>
 </ol>
-<p>We’ll keep the original capitalization as all caps could be a spam signal. Spam is set as the first factor level so it is treated as the positive class during evaluation.</p>
+<p>Spam is set as the first factor level so it is treated as the positive class during evaluation.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>email_data <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_messages</span>(</span>
@@ -357,17 +357,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">text  =</span> text <span class="sc">|&gt;</span></span>
 <span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_remove</span>(<span class="fu">regex</span>(<span class="st">"^.*?</span><span class="sc">\\</span><span class="st">n</span><span class="sc">\\</span><span class="st">s*</span><span class="sc">\\</span><span class="st">n"</span>, <span class="at">dotall =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span>             <span class="co"># headers</span></span>
 <span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace_all</span>(</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"&lt;[^&gt;]+&gt;|http</span><span class="sc">\\</span><span class="st">S+|www</span><span class="sc">\\</span><span class="st">.</span><span class="sc">\\</span><span class="st">S+|</span><span class="sc">\\</span><span class="st">S+@</span><span class="sc">\\</span><span class="st">S+|&amp;[a-z]+;|nbsp"</span>,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="fu">regex</span>(<span class="st">"&lt;[^&gt;]+&gt;|&amp;[a-z]+;|nbsp|http</span><span class="sc">\\</span><span class="st">S+|www</span><span class="sc">\\</span><span class="st">.</span><span class="sc">\\</span><span class="st">S+|</span><span class="sc">\\</span><span class="st">S+@</span><span class="sc">\\</span><span class="st">S+"</span>, <span class="at">ignore_case =</span> <span class="cn">TRUE</span>),</span>
 <span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">" "</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>      ) <span class="sc">|&gt;</span>  <span class="co"># HTML, links, emails</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>      ) <span class="sc">|&gt;</span>                                                               <span class="co"># HTML, entities, links, emails</span></span>
 <span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace_all</span>(<span class="st">"[\u2018\u2019\u0092]"</span>, <span class="st">"'"</span>) <span class="sc">|&gt;</span>                    <span class="co"># standardize apostrophes</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace_all</span>(<span class="st">"[^A-Za-z'!$</span><span class="sc">\\</span><span class="st">s]"</span>, <span class="st">" "</span>) <span class="sc">|&gt;</span>                         <span class="co"># keep letters, ', !, $</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace_all</span>(<span class="st">"(?&lt;![A-Za-z])'|'(?![A-Za-z])"</span>, <span class="st">" "</span>) <span class="sc">|&gt;</span>            <span class="co"># apostrophes inside words only</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace_all</span>(<span class="st">"([!$])"</span>, <span class="st">" </span><span class="sc">\\</span><span class="st">1 "</span>) <span class="sc">|&gt;</span>                              <span class="co"># split off ! and $</span></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_squish</span>()</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(text <span class="sc">!=</span> <span class="st">""</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(text, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_replace_all</span>(<span class="st">"(?&lt;![A-Za-z])'|'(?![A-Za-z])"</span>, <span class="st">" "</span>) <span class="sc">|&gt;</span>                              <span class="co"># letters and apostrophes only</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>      <span class="fu">str_squish</span>()</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(text <span class="sc">!=</span> <span class="st">""</span>) <span class="sc">|&gt;</span>                                                  <span class="co"># empty emails</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(text, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)                                       <span class="co"># duplicates</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="inspect-the-data" class="level2">
@@ -375,11 +373,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(email_data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Rows: 2,549
+<pre><code>Rows: 2,585
 Columns: 3
 $ message_id &lt;chr&gt; "ham_00001.1a31cc283af0060967a233d26548a6ce", "ham_00002.5a…
 $ class      &lt;fct&gt; ham, ham, ham, ham, ham, ham, ham, ham, ham, ham, ham, ham,…
-$ text       &lt;chr&gt; "Date Tue Aug From Chris Garrigues Message ID I'm hoping th…</code></pre>
+$ text       &lt;chr&gt; "Date: Tue, 20 Aug 2002 17:27:47 -0500 From: Chris Garrigue…</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per email (should be TRUE)</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(email_data<span class="sc">$</span>message_id) <span class="sc">==</span> <span class="fu">nrow</span>(email_data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -387,7 +385,8 @@ $ text       &lt;chr&gt; "Date Tue Aug From Chris Garrigues Message ID I'm hopin
 <pre><code>[1] TRUE</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check that headers were removed (should be 0)</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">str_detect</span>(email_data<span class="sc">$</span>text, <span class="st">"^(return path|received|delivered to|message id)"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">str_detect</span>(email_data<span class="sc">$</span>text,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>               <span class="fu">regex</span>(<span class="st">"^(return path|received|delivered to|message id)"</span>, <span class="at">ignore_case =</span> <span class="cn">TRUE</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0</code></pre>
 </div>
@@ -399,8 +398,8 @@ $ text       &lt;chr&gt; "Date Tue Aug From Chris Garrigues Message ID I'm hopin
 <pre><code># A tibble: 2 × 2
   class     n
   &lt;fct&gt; &lt;int&gt;
-1 spam   1161
-2 ham    1388</code></pre>
+1 spam   1196
+2 ham    1389</code></pre>
 </div>
 </div>
 </section>
@@ -422,7 +421,7 @@ $ text       &lt;chr&gt; "Date Tue Aug From Chris Garrigues Message ID I'm hopin
 <pre><code># A tibble: 2 × 2
   class     n
   &lt;fct&gt; &lt;int&gt;
-1 spam    580
+1 spam    598
 2 ham     694</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>testing_data <span class="sc">|&gt;</span></span>
@@ -431,8 +430,8 @@ $ text       &lt;chr&gt; "Date Tue Aug From Chris Garrigues Message ID I'm hopin
 <pre><code># A tibble: 2 × 2
   class     n
   &lt;fct&gt; &lt;int&gt;
-1 spam    581
-2 ham     694</code></pre>
+1 spam    598
+2 ham     695</code></pre>
 </div>
 </div>
 </section>
@@ -567,7 +566,7 @@ $ text       &lt;chr&gt; "Date Tue Aug From Chris Garrigues Message ID I'm hopin
 <div class="cell-output cell-output-stdout">
 <pre><code>predictions
 spam  ham 
- 578  697 </code></pre>
+ 590  703 </code></pre>
 </div>
 </div>
 </section>
@@ -601,26 +600,26 @@ spam  ham
 
           Reference
 Prediction spam ham
-      spam  572   6
-      ham     9 688
+      spam  583   7
+      ham    15 688
                                           
-               Accuracy : 0.9882          
-                 95% CI : (0.9807, 0.9934)
-    No Information Rate : 0.5443          
+               Accuracy : 0.983           
+                 95% CI : (0.9744, 0.9893)
+    No Information Rate : 0.5375          
     P-Value [Acc &gt; NIR] : &lt;2e-16          
                                           
-                  Kappa : 0.9763          
+                  Kappa : 0.9657          
                                           
- Mcnemar's Test P-Value : 0.6056          
+ Mcnemar's Test P-Value : 0.1356          
                                           
-            Sensitivity : 0.9845          
-            Specificity : 0.9914          
-         Pos Pred Value : 0.9896          
-         Neg Pred Value : 0.9871          
-             Prevalence : 0.4557          
-         Detection Rate : 0.4486          
-   Detection Prevalence : 0.4533          
-      Balanced Accuracy : 0.9879          
+            Sensitivity : 0.9749          
+            Specificity : 0.9899          
+         Pos Pred Value : 0.9881          
+         Neg Pred Value : 0.9787          
+             Prevalence : 0.4625          
+         Detection Rate : 0.4509          
+   Detection Prevalence : 0.4563          
+      Balanced Accuracy : 0.9824          
                                           
        'Positive' Class : spam            
                                           </code></pre>
@@ -634,7 +633,25 @@ Prediction spam ham
 <span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>f1_score</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Pos Pred Value 
-     0.9870578 </code></pre>
+     0.9814815 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Summary of the main metrics</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">metric =</span> <span class="fu">c</span>(<span class="st">"Accuracy"</span>, <span class="st">"Precision"</span>, <span class="st">"Recall"</span>, <span class="st">"F1 Score"</span>),</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">value  =</span> <span class="fu">c</span>(</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    results<span class="sc">$</span>overall[<span class="st">"Accuracy"</span>],</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    results<span class="sc">$</span>byClass[<span class="fu">c</span>(<span class="st">"Precision"</span>, <span class="st">"Recall"</span>, <span class="st">"F1"</span>)]</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">value =</span> <span class="fu">round</span>(value, <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 2
+  metric    value
+  &lt;chr&gt;     &lt;dbl&gt;
+1 Accuracy  0.983
+2 Precision 0.988
+3 Recall    0.975
+4 F1 Score  0.981</code></pre>
 </div>
 </div>
 </section>
@@ -642,10 +659,16 @@ Prediction spam ham
 <section id="conclusion" class="level1">
 <h1>Conclusion</h1>
 <p>In this project, we developed a supervised machine learning model to classify emails as spam or ham using the SpamAssassin Public Corpus. First, we cleaned and prepared the email data, removed common stop words, and converted the messages into document-term matrices to represent word frequencies. We then used a Multinomial Naive Bayes approach to calculate word probabilities and generate predictions based on the words appearing in each email.</p>
-<p>To evaluate the model, we compared its predictions against the actual classifications in the testing dataset using a confusion matrix. The model achieved approximately 98% accuracy, indicating that it correctly classified the vast majority of testing emails. Overall, this project demonstrated how text preprocessing and probabilistic machine learning can be combined to build an effective email spam classifier.</p>
+<p>To evaluate the model, we compared its predictions against the actual classifications in the testing dataset using a confusion matrix. On the test set, the model achieved an accuracy of 98.3%, indicating that it correctly classified the vast majority of testing emails. Because accuracy alone can hide which kinds of mistakes a model makes, we also looked at precision, recall and F1 score, with spam as the positive class:</p>
+<ul>
+<li><strong>Precision (98.8%):</strong> Of the emails the model flagged as spam, this share really were spam. 7 ham emails were wrongly flagged as spam (false positives).</li>
+<li><strong>Recall (97.5%):</strong> Of the actual spam emails, this share were caught by the model. 15 spam emails were missed (false negatives).</li>
+<li><strong>F1 score (0.981):</strong> A single score that balances precision and recall, which is useful when both kinds of mistakes matter.</li>
+</ul>
+<p>Overall, this project demonstrated how text preprocessing and probabilistic machine learning can be combined to build an effective email spam classifier.</p>
 <section id="ai-assistance" class="level2">
 <h2 class="anchored" data-anchor-id="ai-assistance">AI Assistance</h2>
-<p>Generative AI (ChatGPT) was used as a supplementary learning and development tool throughout this project. It assisted with understanding R code, troubleshooting errors, explaining machine learning concepts, and improving code organization. All code was reviewed, tested, and adapted by us, and we made the final decisions regarding the analysis, implementation, and interpretation of results.</p>
+<p>Generative AI (ChatGPT and Claude Opus 5.5) was used as a supplementary learning and development tool throughout this project. It assisted with understanding R code, troubleshooting errors, explaining machine learning concepts, and improving code organization. All code was reviewed, tested, and adapted by us, and we made the final decisions regarding the analysis, implementation, and interpretation of results.</p>
 </section>
 </section>
 
